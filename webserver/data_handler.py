@@ -1695,8 +1695,6 @@ class DataHandler(MetaCatHandler):
                 parent_path = '.'.join(words[:-1])
                 if not DBParamCategory.exists(db, parent_path):
                     return HTMLResponse(f"Parent category {parent_path} does not exist", status_code=404)
-        if '.' in path and path != '.':
-            return HTMLResponse("Invalid relative category path. Cannot contain dot", status_code=409)
         if DBParamCategory.exists(db, path):
             return HTMLResponse(f"Category {path} already exists", status_code=409)
         if not definitions:
