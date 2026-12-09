@@ -64,7 +64,7 @@ class ReportMetadata(CLICommand):
                 #print(f"{summary_values=}")
                 for key in metacat_keys:
                     if with_summary:
-                        print(f"{key:23} {summary_values[key+'.count']:7} {summary_values[key+'.min']:31} {summary_values[key+'.max']}")
+                        print(f"{key:23} {summary_values[key+'.count']:7} {str(summary_values[key+'.min']):31} {str(summary_values[key+'.max'])}")
                     else:
                         print(key)
         

@@ -1758,12 +1758,12 @@ class DataHandler(MetaCatHandler):
     @sanitized
     def report_metadata_counts_ranges(self, request, relpath, keylist="", start_time="", end_time="",  **args):
         db = self.connect_with_timeout(report=True)
-        user, error = self.authenticated_user(start_time, end_time)
+        user, error = self.authenticated_user()
         if not (user and user.is_admin()): 
             return 403, "Permission denied -- must be admin"
         fobj = DBFile(db)
         keylist = keylist.split(",")
-        out = fobj.report_metadata_counts_ranges(keylist)
+        out = fobj.report_metadata_counts_ranges(keylist, start_time, end_time)
         return json.dumps(dict(out)), "application/json"
 
     @sanitized
