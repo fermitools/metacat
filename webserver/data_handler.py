@@ -1746,19 +1746,19 @@ class DataHandler(MetaCatHandler):
         return "null", "text/json"
 
     @sanitized
-    def report_metadata_keys(self, request, replpath,  **args):
+    def report_metadata_keys(self, request, replpath, start_time="", end_time="",  **args):
         db = self.connect_with_timeout(report=True)
         user, error = self.authenticated_user()
         if not (user and user.is_admin()): 
             return 403, "Permission denied -- must be admin"
         fobj = DBFile(db)
-        out = fobj.report_metadata_keys()
+        out = fobj.report_metadata_keys(start_time, end_time)
         return json.dumps(list(out)), "application/json"
 
     @sanitized
-    def report_metadata_counts_ranges(self, request, relpath, keylist="", **args):
+    def report_metadata_counts_ranges(self, request, relpath, keylist="", start_time="", end_time="",  **args):
         db = self.connect_with_timeout(report=True)
-        user, error = self.authenticated_user()
+        user, error = self.authenticated_user(start_time, end_time)
         if not (user and user.is_admin()): 
             return 403, "Permission denied -- must be admin"
         fobj = DBFile(db)
@@ -1767,12 +1767,12 @@ class DataHandler(MetaCatHandler):
         return json.dumps(dict(out)), "application/json"
 
     @sanitized
-    def report_metadata_values(self, request, relpath, key=None, **args):
+    def report_metadata_values(self, request, relpath, key=None, start_time="", end_time="", **args):
         db = self.connect_with_timeout(report=True)
         user, error = self.authenticated_user()
         if not (user and user.is_admin()): 
             return 403, "Permission denied -- must be admin"
         fobj = DBFile(db)
-        out = list(fobj.report_metadata_values(key))
+        out = list(fobj.report_metadata_values(key, start_time, end_time))
         return json.dumps(out), "application/json"
 
