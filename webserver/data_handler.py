@@ -852,7 +852,7 @@ class DataHandler(MetaCatHandler):
                     .replace("$clock", clock)\
                     .replace("$uuid8", u8).replace("$uuid16", u16).replace("$uuid", u)\
                     .replace("$fid", fid)
-                print("")
+                #print("")
 
             # allow admins to use creation info if present for migration.
             # default it if not passed, or not admin.

@@ -970,11 +970,11 @@ class DBFile(DBObject):
 
         c.execute(f"""
             select jsonb_object_keys(metadata) as key 
-                  from files 
+                  from {table}
                   {wheredate}
                   group by key 
                   order by key;
-        """, (self.Name,))
+        """)
         return [x[0] for x in fetch_generator(c)]
 
     def report_metadata_counts_ranges(self, keylist, start_time='', end_time=''):

@@ -10,7 +10,7 @@ class ReportMetadata(CLICommand):
     GNUStyle = False    
     Opts = (
         "jlpst:v:", 
-        [ "list", "json", "summary", "pretty", "timeout=", "values=", "start_time=", "end_time=" ]
+        [ "list", "json", "summary", "pretty", "timeout=", "values=", "start-time=", "end-time=" ]
     )
     Usage = """[<options>]
 
@@ -21,8 +21,8 @@ class ReportMetadata(CLICommand):
             -s|--summary                        - print summary data (counts, max, min) 
             -t|--timeout <timeout in seconds>   - request timeout (default 1200)
             -v|--values <key>[,<key>...]        - list all values for named keys
-            --start_time date                   - start of time range of files to include
-            --end_time date                     - end of time range of files to include
+            --start-time date                   - start of time range of files to include
+            --end-time date                     - end of time range of files to include
     """
     
     def __call__(self, command, client, opts, args):
