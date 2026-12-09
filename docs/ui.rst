@@ -1171,4 +1171,17 @@ You can request multiple keys by giving a comma-separated list to the --values p
 This can be very helpful if you are planning to restrict a given key to a list of values, to
 see what values are already in use.
 
+The reporting can also be restricted to files created in a given date range, with --start-time and --end-time parameters, which should be given an ISO date and time in UCT.
+The start and end dates default to the beginning and end of time, respectively.
+
+.. code-block:: shell
+
+    $ metacat report --values fn.owner --start-date '2026-01-01 00:00:00' --end-date '2026-02-28 23:59:59'
+    all values:
+    ========================================
+    key             values
+    ---             -----
+    fn.owner        dtucker
+                    hypotpro
+
 

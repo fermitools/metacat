@@ -311,8 +311,9 @@ metadata keys
     .. code-block::
 
     GET data/report_metadata_keys
+    GET data/report_metadata_keys?start_date=2026-06-01+00:00:00&end_date=2026-07-01+00:00:00
 
-    Returns: JSON list of all metadata keys for all files
+Returns: JSON list of all metadata keys for all files
 
 
 metadata summary 
@@ -320,9 +321,10 @@ metadata summary
 
     .. code-block::
 
-    GET data/report_metadata_counts_ranges?key1,key2,...
+    GET data/report_metadata_counts_ranges?keylist=key1,key2,...
+    GET data/report_metadata_counts_ranges?keylist=key1,key2,...&start_date=2026-06-01+00:00:00&end_date=2026-07-01+00:00:00
 
-    Returns: Json dictionary with 
+Returns: Json dictionary with 
 
     .. code-block::
 
@@ -334,11 +336,14 @@ metadata summary
         ... 
       }
 
+optionally restricted to files created in the date range.
+
 metadata values 
 ~~~~~~~~~~~~~~~
 
     .. code-block::
 
     GET data/report_metadata_values?key=key1
+    GET data/report_metadata_values?key=key1&start_date=2026-06-01+00:00:00&end_date=2026-07-01+00:00:00
 
-    Returns JSON list of all values for key1 in the metadata dictionary
+Returns JSON list of all values for key1 in the metadata dictionary, optionally restricted to files created in the date range

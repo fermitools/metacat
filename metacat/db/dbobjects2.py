@@ -956,26 +956,48 @@ class DBFile(DBObject):
         """)
         return dict(fetch_generator(c))
 
-    def report_metadata_keys(self):
+    def report_metadata_keys(self, start_time='', end_time=''):
         """ return all metadata keys present in files table """
         table = DBFile.Table
         c = self.DB.cursor()
-        c.execute("""
+
+        if start_time and end_time:
+           wheredate = f"where {table}.created_timestamp > '{start_time}' and {table}.created_timestamp < '{end_time}'"
+        elif start_time:
+           wheredate = f"where {table}.created_timestamp > '{start_time}'"
+        elif end_time:
+           wheredate = f"where {table}.created_timestamp < '{end_time}'"
+        else:
+           wheredate = ""
+
+        c.execute(f"""
             select jsonb_object_keys(metadata) as key 
-                  from files 
+                  from {table}
+                  {wheredate}
                   group by key 
                   order by key;
-        """, (self.Name,))
+        """)
         return [x[0] for x in fetch_generator(c)]
 
-    def report_metadata_counts_ranges(self, keylist):
+    def report_metadata_counts_ranges(self, keylist, start_time='', end_time=''):
         """ return 
              * count of files having key, 
              * max value for key
              * min values for key 
             for listed keys in file metadata """
+
         table = DBFile.Table
         c = self.DB.cursor()
+
+        if start_time and end_time:
+           wheredate = f"where {table}.created_timestamp > '{start_time}' and {table}.created_timestamp < '{end_time}'"
+        elif start_time:
+           wheredate = f"where {table}.created_timestamp > '{start_time}'"
+        elif end_time:
+           wheredate = f"where {table}.created_timestamp < '{end_time}'"
+        else:
+           wheredate = ""
+
         csl = []      # list of column spec parts
         reskeys = []  # list of dictionary keys for result
         for key in keylist:
@@ -986,18 +1008,30 @@ class DBFile(DBObject):
                 MIN(metadata->>'{key}') as {colkey}_min """
             )
         csj = ",\n".join(csl)
-        c.execute( f""" select {csj} from {table}; """ )
+        c.execute( f""" select {csj} from {table} {wheredate}; """ )
         tl = c.fetchone()
         res = {}
         for i in range(len(reskeys)):
             res[reskeys[i]] = tl[i]
         return res
 
-    def report_metadata_values(self, key):
+    def report_metadata_values(self, key, start_time='', end_time=''):
+
         table = DBFile.Table
+
+        if start_time and end_time:
+           wheredate = f"where {table}.created_timestamp > '{start_time}' and {table}.created_timestamp < '{end_time}'"
+        elif start_time:
+           wheredate = f"where {table}.created_timestamp > '{start_time}'"
+        elif end_time:
+           wheredate = f"where {table}.created_timestamp < '{end_time}'"
+        else:
+           wheredate = ""
+
         c = self.DB.cursor()
         c.execute( f""" select distinct metadata->>'{key}' as dval 
                                from {table}
+                               {wheredate}
                                order by dval; """)
         return [x[0] for x in fetch_generator(c) if x[0]]
 
