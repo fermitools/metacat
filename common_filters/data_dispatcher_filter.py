@@ -2,6 +2,7 @@ import os
 import sys
 from metacat.filters import MetaCatFilter
 import logging
+from data_dispatcher.api import DataDispatcherClient
 
 logger = logging.getLogger(__name__)
 
@@ -24,16 +25,23 @@ class DataDispatcherFilter(MetaCatFilter):
     def __init__(self, config):
         MetaCatFilter.__init__(self, config)
         self.url = config.get("url")
+        self.client = DataDispatcherClient(self.url)
+        self.last_login = 0
+
+    def ensure_login(self):
+        # assuming we are using i.e. a host token
+        if self.last_login < time.now() - 300:
+            uid = os.getuid()
+            def_token = f"/var/run/user/{uid}/bt_u{uid}"
+            self.client.login_token(os.environ.get("BEARER_TOKEN_FILE", def_token), os.environ("USER"])
 
     def filter(self, inputs, *params, **kwparams):
 
-        from data_dispatcher.api import DataDispatcherClient
-
-        client = DataDispatcherClient(self.url)
+        self.ensure_login()       
 
         proj = {}
         if "worker_id" in kwparams:
-            plist = client.list_projects(
+            plist = self.client.list_projects(
                 state=None,
                 not_state=None,
                 worker_id=kwparams["worker_id"],
@@ -43,7 +51,7 @@ class DataDispatcherFilter(MetaCatFilter):
                 proj = plist[0]
 
         if "project_name" in kwparams:
-            plist = client.list_projects(
+            plist = self.client.list_projects(
                 state=None,
                 not_state=None,
                 attributes={"name", kwparams["project_name"]},
@@ -53,7 +61,7 @@ class DataDispatcherFilter(MetaCatFilter):
                 proj = plist[0]
 
         if "project_id" in kwparams:
-            proj = client.get_project(kwparams["project_id"], with_files=True)
+            proj = self.client.get_project(kwparams["project_id"], with_files=True)
             if not proj:
                 proj = {}
 
