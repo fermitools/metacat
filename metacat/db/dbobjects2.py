@@ -965,6 +965,8 @@ class DBFile(DBObject):
            wheredate = f"where {table}.created_timestamp > '{start_time}' and {table}.created_timestamp < '{end_time}'"
         elif start_time:
            wheredate = f"where {table}.created_timestamp > '{start_time}'"
+        elif end_time:
+           wheredate = f"where {table}.created_timestamp < '{end_time}'"
         else:
            wheredate = ""
 
@@ -991,6 +993,8 @@ class DBFile(DBObject):
            wheredate = f"where {table}.created_timestamp > '{start_time}' and {table}.created_timestamp < '{end_time}'"
         elif start_time:
            wheredate = f"where {table}.created_timestamp > '{start_time}'"
+        elif end_time:
+           wheredate = f"where {table}.created_timestamp < '{end_time}'"
         else:
            wheredate = ""
 
@@ -1019,6 +1023,8 @@ class DBFile(DBObject):
            wheredate = f"where {table}.created_timestamp > '{start_time}' and {table}.created_timestamp < '{end_time}'"
         elif start_time:
            wheredate = f"where {table}.created_timestamp > '{start_time}'"
+        elif end_time:
+           wheredate = f"where {table}.created_timestamp < '{end_time}'"
         else:
            wheredate = ""
 
