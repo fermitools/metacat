@@ -984,6 +984,9 @@ class DBFile(DBObject):
              * min values for key 
             for listed keys in file metadata """
 
+        table = DBFile.Table
+        c = self.DB.cursor()
+
         if start_time and end_time:
            wheredate = f"where {table}.created_timestamp > '{start_time}' and {table}.created_timestamp < '{end_time}'"
         elif start_time:
@@ -991,8 +994,6 @@ class DBFile(DBObject):
         else:
            wheredate = ""
 
-        table = DBFile.Table
-        c = self.DB.cursor()
         csl = []      # list of column spec parts
         reskeys = []  # list of dictionary keys for result
         for key in keylist:
