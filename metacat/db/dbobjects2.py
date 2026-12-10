@@ -650,6 +650,10 @@ class DBFile(DBObject):
             (f.Namespace, f.Name, json.dumps(f.Metadata or {}), f.Size, json.dumps(f.Checksums or {}), user, f.FID)
             for f in files
         ]
+
+        # always update in FID order to prevent deadlocks
+        tuples.sort(key=lambda f:f.FID)
+
         #print("tuples:", tuples)
         transaction.executemany("""
             update files
