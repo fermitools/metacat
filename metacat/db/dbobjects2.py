@@ -652,7 +652,7 @@ class DBFile(DBObject):
         ]
 
         # always update in FID order to prevent deadlocks
-        tuples.sort(key=lambda f:f.FID)
+        tuples.sort(key=lambda f:f[6])
 
         #print("tuples:", tuples)
         transaction.executemany("""
