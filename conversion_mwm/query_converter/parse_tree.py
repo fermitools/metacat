@@ -575,6 +575,7 @@ class NotNode(UnaryNode):
 
 _quotechars = re.compile("[^0-9a-zA-Z_.+%?]")
 
+_meta_quotechars = re.compile("[^0-9a-zA-Z_.]")
 
 def _quote_value(val):
     """Determine if a value should be quoted
@@ -584,6 +585,21 @@ def _quote_value(val):
     if "'" in val:
         quote = '"'
     elif val == "" or '"' in val or " " in val or _quotechars.search(val):
+        quote = "'"
+
+    if quote:
+        return "%s%s%s" % (quote, val, quote)
+    else:
+        return val
+
+def _meta_quote_value(val):
+    """Determine if a value should be quoted
+    (This function quotes more than is really necessary"""
+    quote = None
+    val = str(val)
+    if "'" in val:
+        quote = '"'
+    elif val == "" or '"' in val or " " in val or _meta_quotechars.search(val):
         quote = "'"
 
     if quote:
@@ -692,27 +708,28 @@ class DimNode(NegatableNode):
 
             def _gen():
                 i = iter(self.value)
+                sep = " "
                 yield "("  # mwm -- added parens
-                yield _quote_value(next(i))
                 for v in i:
-                    yield ","
-                    yield _quote_value(v)
+                    yield sep
+                    sep = ","
+                    yield _meta_quote_value(v)
                 yield ")"  # mwm -- added parens
 
             val = _gen()
 
 
         elif isinstance(self.value, NodeBase):
-            val = self.value.render()
+            val = self.value.meta_render()
         else:
-            val = [_quote_value(self.value)]
+            val = [_meta_quote_value(self.value)]
 
         if self.negated:
             op = self.notmap[self.op]
         else:
             op = self.op
 
-        if isinstance(self.value, list) and op == "=":
+        if (isinstance(self.value, list) or isinstance(self.value, RangeNode)) and op == "=":
             op = "in"
 
         if isinstance(self.value, str) and  "%" in self.value and op == "=":
@@ -792,7 +809,7 @@ class RangeNode(NodeBase):
         yield "%s-%s" % (_quote_value(self.first), _quote_value(self.last))
 
     def meta_render(self):
-        yield "%s-%s" % (_quote_value(self.first), _quote_value(self.last))
+        yield "%s:%s" % (_quote_value(self.first), _quote_value(self.last))
 
 
 class DefinitionNode(NodeBase):
@@ -802,7 +819,7 @@ class DefinitionNode(NodeBase):
 
     def __init__(self, defname):
         NodeBase.__init__(self)
-        self.defname = self.default_namespace + defname.replace("-", "_")
+        self.defname = self.default_namespace + defname.replace("-", "_").replace("+","_")
         self.negated = False
 
     def __str__(self):
@@ -847,6 +864,7 @@ class MetaDatasetNode(NodeBase):
 
     def meta_render(self):
         logging.debug("MetaDatasetNode.meta_render() {self.defname=}")
+        self.defname = self.defname.replace("+","_")
         yield "files from"
         if "%" in self.defname:
             yield "datasets matching"
@@ -903,7 +921,7 @@ class MetaFilterNode(NodeBase):
                 sep = ','
         yield ")"
         yield "("
-        if hasattr(self, 'nodes') and self.nodes and self.nodes[0] and self.nodes[0].nodes:
+        if self.nodes and self.nodes[0] and self.nodes[0].nodes:
             logging.debug(f"{self.nodes[0]=}\n{is_set_level_node(self.nodes[0])=}")
             if not is_set_level_node(self.nodes[0]):
                 yield "files where"
@@ -931,6 +949,7 @@ class IsRelativeOfNode(NegatableNode):
         return cls(*tokens)
 
     def __init__(self, relation, subtree):
+        NegatableNode.__init__(self)
         self.relation = relation
         self.subtree = subtree
 
@@ -964,16 +983,31 @@ class IsRelativeOfNode(NegatableNode):
         return hash((self.relation, self.subtree, self.negated))
 
     def meta_render(self):
-        if self.subtree:
-            yield {"ischildof": "children", "isparentof": "parents"}[self.relation]
-            yield "("
+        
+        if not self.subtree:
+            return
+
+        multigenmap =  {"isancestorof":"isparentof", "isdescendantof": "ischildof"}
+        if self.relation in multigenmap:
+            self.relation = multigenmap[self.relation]
+            depth = 4
+        else:
+            depth = 1
+            
+        for i in range(1,depth+1):
+            if i > 1:
+                yield "union"
+            for j in range(i):
+                yield {"ischildof": "children", "isparentof": "parents"}[self.relation]
+                yield "("
             if not is_set_level_node(self.subtree):
                 yield "files where"
             r = self.subtree.meta_render()
             if r:
                 for t in r:
                     yield t
-            yield " )"
+            for j in range(i):
+                yield " )"
 
     def render(self):
         if self.negated:
@@ -1094,6 +1128,8 @@ class MetaCatTransformer(ParseTreeTransformer):
 
     def visit(self, node):
         # bookkeeping...
+        if not node:
+            return
         if len(self.node_path) == self.ptdepth:
             self.node_path.append(node)
         else:
@@ -1180,6 +1216,7 @@ class MetaCatTransformer(ParseTreeTransformer):
     def visit_NotNode(self, node):
         node.node.negated = not node.node.negated
         return self.visit(node.node)
+
 
     def _is_dimlist(self, nodes, dimlist):
         for i in range(len(dimlist)):
@@ -1276,11 +1313,19 @@ class MetaCatTransformer(ParseTreeTransformer):
             # two parter:
             # 1) save term for argument to data_dispatcher filter
             # 2) have as base files from snapshot for the project
+            
             self.modified = True
             self.proj_id_term = node
-            node2 = DimNode(node.dim, "=", "for_project_" + str(node.value))
-            logging.debug(f"snapshot dim pushed up: {repr(node)}")
-            self.snapshot_terms.append(node2)
+            if isinstance(node.value, list):
+                node.value = [x.replace("+","_") for x in node.value]
+                vlist = node.value
+            else:
+                node.value = node.value.replace("+","_")
+                vlist = [node.value]
+            for v in vlist:
+                node2 = DimNode(node.dim, "=", "for_project_" + str(v))
+                logging.debug(f"snapshot dim pushed up: {repr(node)}")
+                self.snapshot_terms.append(node2)
             return None
 
         if node.dim in self.proj_dims:
@@ -1318,16 +1363,23 @@ class MetaCatTransformer(ParseTreeTransformer):
         return None
 
     def visit_IsRelativeOfNode(self, node):
-        if node.subtree:
-            if self.parent_sets():
-                logging.debug(f"expanding here: {repr(node)}")
-                return IsRelativeOfNode(node.relation, self.visit(node.subtree))
+        if not node.subtree:
+            return None
+        # propogate negation through the parentage
+        if node.negated:
+            node.subtree.negated = not node.subtree.negated
+            self.negated = False
 
+        node = IsRelativeOfNode(node.relation, self.visit(node.subtree))
+        if self.parent_sets():
+            logging.debug(f"expanding here: {repr(node)}")
+            return node
+        else:
             logging.debug(f"bumping up: {repr(node)}")
             self.parentage_terms.append(
                 IsRelativeOfNode(node.relation, self.visit(node.subtree))
             )
-        return None
+            return None
 
 
 class MetaCatTransformerPart2(ParseTreeTransformer):
