@@ -178,6 +178,10 @@ _associativity = {4: -1}
 def _meta_infix_render(op, nodes, precedence):
     # render infix operator output, taking into account precedence and associativity
     tokens = []
+    if op == "or" and any([is_set_level_node(n) for n in nodes]):
+        op = "union"
+    if op == "and" and any([is_set_level_node(n) for n in nodes]):
+        op = "join"
     if op == "minus":
         op = "-"
     if op == "like":
@@ -690,6 +694,7 @@ class DimNode(NegatableNode):
         name = re.sub("^(family|version)$", "core.application.\\1", name)
 
         # map file_name, file_size
+        name = re.sub("^user$", "owner", name)
         name = re.sub("^file_(name|size)$", "\\1", name)
         name = re.sub("^(create|update)_date$", "\\1d_timestamp", name)
         # this one is a parameter to the project filter, so don't dot-ify it
@@ -1096,6 +1101,7 @@ class MetaCatTransformer(ParseTreeTransformer):
             "def_snapshot",
             "snapshot_id",
             "snapshot_for_project_name",
+            "snapshot_for_project_id",
             "dataset_def_name_newest_snapshot",
         }
 
