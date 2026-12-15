@@ -178,10 +178,6 @@ _associativity = {4: -1}
 def _meta_infix_render(op, nodes, precedence):
     # render infix operator output, taking into account precedence and associativity
     tokens = []
-    if op == "or" and any([is_set_level_node(n) for n in nodes]):
-        op = "union"
-    if op == "and" and any([is_set_level_node(n) for n in nodes]):
-        op = "join"
     if op == "minus":
         op = "-"
     if op == "like":
@@ -694,7 +690,7 @@ class DimNode(NegatableNode):
         name = re.sub("^(family|version)$", "core.application.\\1", name)
 
         # map file_name, file_size
-        name = re.sub("^user$", "owner", name)
+        name = re.sub("^user$", "creator", name)
         name = re.sub("^file_(name|size)$", "\\1", name)
         name = re.sub("^(create|update)_date$", "\\1d_timestamp", name)
         # this one is a parameter to the project filter, so don't dot-ify it
@@ -918,6 +914,8 @@ class MetaFilterNode(NodeBase):
         yield "("
         if self.filter_param_nodes:
             for t in self.filter_param_nodes.meta_render():
+                if t in ("~", "in"):
+                    t = "="
                 yield t
         sep = ''
         if self.filter_int_values:
@@ -999,9 +997,11 @@ class IsRelativeOfNode(NegatableNode):
         else:
             depth = 1
             
+        if depth > 1:
+            yeild "union ("
         for i in range(1,depth+1):
             if i > 1:
-                yield "union"
+                yield ","
             for j in range(i):
                 yield {"ischildof": "children", "isparentof": "parents"}[self.relation]
                 yield "("
@@ -1013,6 +1013,8 @@ class IsRelativeOfNode(NegatableNode):
                     yield t
             for j in range(i):
                 yield " )"
+        if depth > 1:
+            yeild ")"
 
     def render(self):
         if self.negated:
@@ -1284,7 +1286,7 @@ class MetaCatTransformer(ParseTreeTransformer):
             return node
 
     def visit_OrNode(self, node):
-        setconvert = any([ isinstance(n, SetNode) for n in node.nodes])
+        setconvert = any([ is_set_level_node(n) for n in node.nodes])
 
         if setconvert:
             node = SetNode("intersection" if node.negated else "union", *node.nodes )
