@@ -998,7 +998,7 @@ class IsRelativeOfNode(NegatableNode):
             depth = 1
             
         if depth > 1:
-            yeild "union ("
+            yield "union ("
         for i in range(1,depth+1):
             if i > 1:
                 yield ","
@@ -1014,7 +1014,7 @@ class IsRelativeOfNode(NegatableNode):
             for j in range(i):
                 yield " )"
         if depth > 1:
-            yeild ")"
+            yield ")"
 
     def render(self):
         if self.negated:
@@ -1260,7 +1260,7 @@ class MetaCatTransformer(ParseTreeTransformer):
             node = WithNode( node.nodes[0], {"offset":low, "limit":nvals})
             return self.visit(node)
 
-        setconvert = any([ isinstance(n, SetNode) for n in node.nodes])
+        setconvert = any([ is_set_level_node(n) for n in node.nodes])
         if setconvert:
             node = SetNode("union" if node.negated else "intersection", *node.nodes )
             return self.visit(node)
@@ -1439,7 +1439,7 @@ class MetaCatTransformerPart2(ParseTreeTransformer):
         for rep in range(4):
             for i  in range(len(node.nodes)):
                 # collapse union( union (...)) etc
-                if isinstance(node.nodes[i], SetNode) and node.nodes[i].op == node.op:
+                if is_set_level_node(node.nodes[i]) and node.nodes[i].op == node.op:
                     self.modified = True
                     node.nodes.extend(node.nodes[i].nodes)
                     del node.nodes[i] 
