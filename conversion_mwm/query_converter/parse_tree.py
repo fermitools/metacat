@@ -1439,7 +1439,7 @@ class MetaCatTransformerPart2(ParseTreeTransformer):
         for rep in range(4):
             for i  in range(len(node.nodes)):
                 # collapse union( union (...)) etc
-                if is_set_level_node(node.nodes[i]) and node.nodes[i].op == node.op:
+                if is_set_level_node(node.nodes[i]) and hasattr(node.nodes[i],'op') and  node.nodes[i].op == node.op:
                     self.modified = True
                     node.nodes.extend(node.nodes[i].nodes)
                     del node.nodes[i] 
