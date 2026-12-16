@@ -1171,7 +1171,7 @@ You can request multiple keys by giving a comma-separated list to the --values p
 This can be very helpful if you are planning to restrict a given key to a list of values, to
 see what values are already in use.
 
-The reporting can also be restricted to files created in a given date range, with --start-time and --end-time parameters, which should be given an ISO date and time in UCT.
+The reporting can also be restricted to files created in a given date range, with --start-time and --end-time parameters, which should be given an ISO date and time in UTC.
 The start and end dates default to the beginning and end of time, respectively.
 
 .. code-block:: shell

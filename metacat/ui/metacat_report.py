@@ -21,8 +21,8 @@ class ReportMetadata(CLICommand):
             -s|--summary                        - print summary data (counts, max, min) 
             -t|--timeout <timeout in seconds>   - request timeout (default 1200)
             -v|--values <key>[,<key>...]        - list all values for named keys
-            --start-time date                   - start of time range of files to include
-            --end-time date                     - end of time range of files to include
+            --start-time date                   - start of time  range of files to include (format 2026-01-02T01:02:03)
+            --end-time date                     - end of time range of files to include (format 2026-01-02T01:02:03)
     """
     
     def __call__(self, command, client, opts, args):
