@@ -1718,7 +1718,7 @@ class MetaCatClient(HTTPClient, TokenAuthClientMixin):
         if update: url += "?update=yes"
         return self.post_json(url, data)
 
-    def report_metadata_keys(self):
+    def report_metadata_keys(self, start_time="", end_time=""):
         """
         Arguments
         ---------
@@ -1728,10 +1728,10 @@ class MetaCatClient(HTTPClient, TokenAuthClientMixin):
         -------
             JSON List of all metadata dictionary keys in database
         """
-        url = "data/report_metadata_keys"
+        url = f"data/report_metadata_keys?start_time={start_time}&end_time={end_time}"
         return self.get_json(url)
 
-    def report_metadata_counts_ranges(self, keylist):
+    def report_metadata_counts_ranges(self, keylist, start_time="", end_time=""):
         """
         Arguments
         ---------
@@ -1747,10 +1747,10 @@ class MetaCatClient(HTTPClient, TokenAuthClientMixin):
             { "cat.key.min": value, "cat.key.max": value, "cat.key.count": n, ...  } 
 
         """
-        url = "data/report_metadata_counts_ranges?keylist=%s" % ",".join(keylist)
+        url = f"data/report_metadata_counts_ranges?keylist={','.join(keylist)}&start_time={start_time}&end_time={end_time}" 
         return self.get_json(url)
 
-    def report_metadata_values(self, key, *args, **kwargs):
+    def report_metadata_values(self, key, start_time="", end_time="", *args, **kwargs):
         """
         Arguments
         ---------
@@ -1760,5 +1760,5 @@ class MetaCatClient(HTTPClient, TokenAuthClientMixin):
         -------
             JSON list of all distinct values for key in the various metadata dictionaries.
         """
-        url = f"data/report_metadata_values?key={key}"
+        url = f"data/report_metadata_values?key={key}&start_time={start_time}&end_time={end_time}"
         return self.get_json(url)
