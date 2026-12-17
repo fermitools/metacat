@@ -884,7 +884,7 @@ class DataHandler(MetaCatHandler):
                     .replace("$clock", clock)\
                     .replace("$uuid8", u8).replace("$uuid16", u16).replace("$uuid", u)\
                     .replace("$fid", fid)
-                print("")
+                #print("")
 
             # allow admins to use creation info if present for migration.
             # default it if not passed, or not admin.
@@ -1802,35 +1802,37 @@ class DataHandler(MetaCatHandler):
 
     @data_router.api_route("/data/report_metadata_keys", methods=["GET", "POST"])
     @sanitized
-    def report_metadata_keys(self):
+    def report_metadata_keys(self, start_time="", end_time=""):
         db = self.connect_with_timeout(report=True)
         user, error = self.authenticated_user()
         if not (user and user.is_admin()): 
             return HTMLResponse("Permission denied -- must be admin", status_code=403)
         fobj = DBFile(db)
-        out = fobj.report_metadata_keys()
+
+        out = fobj.report_metadata_keys(start_time, end_time)
         return Response(json.dumps(list(out)), media_type="application/json")
 
     @data_router.api_route("/data/report_metadata_counts_ranges", methods=["GET", "POST"])
     @sanitized
-    def report_metadata_counts_ranges(self, keylist: str = ""):
+    def report_metadata_counts_ranges(self, keylist: str = "", start_time="", end_time=""):
         db = self.connect_with_timeout(report=True)
         user, error = self.authenticated_user()
         if not (user and user.is_admin()): 
             return HTMLResponse("Permission denied -- must be admin", status_code=403)
         fobj = DBFile(db)
         keylist = keylist.split(",")
-        out = fobj.report_metadata_counts_ranges(keylist)
+        out = fobj.report_metadata_counts_ranges(keylist, start_time, end_time)
         return Response(json.dumps(dict(out)), media_type="application/json")
 
     @data_router.api_route("/data/report_metadata_values", methods=["GET", "POST"])
     @sanitized
-    def report_metadata_values(self, key: Optional[str] = None):
+    def report_metadata_values(self, key: Optional[str] = None, start_time="", end_time=""):
         db = self.connect_with_timeout(report=True)
         user, error = self.authenticated_user()
         if not (user and user.is_admin()): 
             return HTMLResponse("Permission denied -- must be admin", status_code=403)
         fobj = DBFile(db)
-        out = list(fobj.report_metadata_values(key))
+        out = list(fobj.report_metadata_values(key, start_time, end_time))
         return Response(json.dumps(out), media_type="application/json")
+
 
